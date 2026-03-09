@@ -1,0 +1,123 @@
+MREngine v1.0.0 — Quick Reference
+===================================
+Mandatory Requirements Compliance Engine
+For: Logan Smith / Metaphy LLC | By: ATLAS (Team Brain)
+
+COMMANDS
+--------
+mrengine run      --task "..." [--agent NAME] [--output-dir PATH] [--dry-run] [--no-synapse]
+mrengine classify --task "..." [--json]
+mrengine validate --session-id <id>
+mrengine status   --session-id <id>
+mrengine list     [--limit N] [--status CREATED|DISPATCHED|VALIDATED|COMPLETE]
+mrengine --version
+
+TASK LABELS
+-----------
+brainstorm   ALWAYS assigned (MR_02 mandate — every task must brainstorm)
+research     → HunterEngine     (keywords: research, investigate, analyze, study, explore)
+build        → BuildEngine      (keywords: build, create, implement, develop, code, write)
+test         → BugHuntEngine    (keywords: debug, test, fix, validate, verify, bug, error)
+
+PROTOCOL MAPPING
+----------------
+brainstorm label → SubAgentForge: forge forge --agent BRAINSTORM_AGENT
+research label   → SubAgentForge: forge forge --agent HUNTER_AGENT
+build label      → SubAgentForge: forge forge --agent BUILD_AGENT
+test label       → SubAgentForge: forge forge --agent BUGHUNT_AGENT
+
+SUBAGENTFORGE WORKFLOW (for each dispatched engine)
+----------------------------------------------------
+1. python subagentforge.py forge --agent <NAME> --task "<task>" --domain <domain>
+2. [agent does work...]
+3. python subagentforge.py pickup <handoff_id> --gates TEST DOCS EXAMPLES ERRORS QUALITY BRANDING
+4. python subagentforge.py reset --agent <NAME>
+
+THE 17 MR REQUIREMENTS
+-----------------------
+MR_01  Follow instructions 100%
+MR_02  Brainstorm/theorize 100% (BrainstormEngine dispatch)
+MR_03  Use Brainstorm Protocol for all brainstorming
+MR_04  Use parallel subagents to maximum potential 100%
+MR_05  Understanding prompt intent 100% (confidence ≥ 50%)
+MR_06  Misinterpretations 0% (ambiguous tasks flagged)
+MR_07  Research task topic 100% (HunterEngine dispatch)
+MR_08  Theorize best course of action 100%
+MR_09  Plan tasks 100% (dispatch plan produced)
+MR_10  Phase tasks 100% (phase sequencing produced)
+MR_11  Complete tasks 100% (session tracked in DB)
+MR_12  Complete phases 100% (gate enforcement per engine)
+MR_13  Maintain standards 100% (compliance score ≥ 95%)
+MR_14  ALWAYS USE SUBAGENTS via SubAgentForge
+MR_15  Never assign subagent without SubAgentForge brief
+MR_16  Hunter Protocol for all research/planning/development
+MR_17  Build Protocol for builds; Bug Hunt Protocol for tests
+
+COMPLIANCE CHECK STATUSES
+--------------------------
+✅ PASS     Requirement satisfied
+❌ FAIL     Requirement NOT satisfied — fix immediately
+⏳ PENDING  Cannot verify until session completes
+—  N/A      Not applicable for this task type
+
+EXIT CODES
+----------
+0   All checks pass (no FAIL)
+1   One or more requirements failed
+2   Input error (empty task, bad args)
+130 Interrupted (Ctrl+C)
+
+DATABASE
+--------
+Location: ~/.mrengine/mrengine.db
+Tables:   sessions, mr_checks, dispatch_commands
+
+PATHS (auto-detected, override via env vars)
+--------------------------------------------
+AUTOPROJECT_DIR  ~/OneDrive/Documents/AutoProjects
+BEACON_HQ        D:/BEACON_HQ
+MEMORY_CORE      D:/BEACON_HQ/MEMORY_CORE_V2
+SYNAPSE_DIR      .../THE_SYNAPSE/active/
+SESSION_LOGS     .../02_SESSION_LOGS/
+SUBAGENTFORGE    AutoProjects/SubAgentForge/subagentforge.py
+
+QUICK EXAMPLES
+--------------
+# Classify a task
+python mrengine.py classify --task "build a CSV parser" --json
+
+# Full run (dry)
+python mrengine.py run --task "research QEGG and build a prototype" --dry-run
+
+# Full run (live)
+python mrengine.py run --task "build a tool" --agent ATLAS
+
+# List sessions
+python mrengine.py list --limit 10
+
+# Validate session
+python mrengine.py validate --session-id <8-char-prefix-ok>
+
+PYTHON API
+----------
+from mrengine import run_pipeline, TaskParser, TaskClassifier
+
+# Quick classify
+tokens = TaskParser.parse("build a tool")
+c = TaskClassifier().classify(tokens)
+print(c.labels, c.requires_protocols)
+
+# Full pipeline
+run = run_pipeline(task="...", agent="ATLAS", dry_run=True, no_synapse=True)
+print(run.compliance_score, run.report_path)
+
+PROTOCOL AUTOMATION SUITE ORDER
+--------------------------------
+1. MREngine       ← You are here (✅ Built)
+2. HunterEngine   ← Next to build
+3. BrainstormEngine
+4. BugHuntEngine
+5. BuildEngine
+
+---
+MREngine v1.0.0 | ATLAS (Team Brain) | Protocol: D:\BEACON_HQ\01_MR.md
